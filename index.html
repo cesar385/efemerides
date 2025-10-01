@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efemérides de Octubre</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            background-image: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .month-selector {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .month-selector select {
+            padding: 10px 15px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .event-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .event-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 4px solid #3498db;
+            background-color: #eee;
+        }
+        
+        .event-date {
+            background-color: #3498db;
+            color: white;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .event-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .event-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .event-description {
+            color: #555;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+        
+        .search-container {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        #searchInput {
+            padding: 12px 20px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: box-shadow 0.3s;
+        }
+        
+        #searchInput:focus {
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+        
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #777;
+        }
+        
+        @media (max-width: 768px) {
+            .calendar {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .event-image {
+                height: 150px;
+            }
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+        
+        .modal-text-content {
+            padding: 30px;
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+            background-color: rgba(0,0,0,0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close:hover {
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-date {
+            color: #3498db;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .modal-description {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+        
+        /* Filter buttons */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            background-color: #ecf0f1;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        /* Category tags */
+        .category-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 10px;
+            align-self: flex-start;
+        }
+        
+        .category-salud {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .category-medio-ambiente {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .category-derechos {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .category-educacion {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #3498db;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Efemérides de Octubre</h1>
+            <p></p>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Buscar efemérides...">
+        </div>
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="salud">Salud</button>
+            <button class="filter-btn" data-filter="medio-ambiente">Medio Ambiente</button>
+            <button class="filter-btn" data-filter="derechos">Derechos Humanos</button>
+            <button class="filter-btn" data-filter="educacion">Educación</button>
+        </div>
+        
+        <div class="spinner" id="loadingSpinner"></div>
+        <div class="calendar" id="calendarContainer">
+            <!-- Event cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Modal for detailed view -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <img class="modal-image" id="modalImage" src="" alt="">
+            <span class="close">&times;</span>
+            <div class="modal-text-content">
+                <div class="modal-date" id="modalDate"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-description" id="modalDescription"></div>
+                <span class="category-tag" id="modalCategory"></span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Event data with reliable image sources and fallbacks
+        const events = [
+            {
+                date: "1 DE OCTUBRE",
+                title: "DÍA INTERNACIONAL DE LAS PERSONAS MAYORES",
+                description: "Debemos:\n- Respetarlos\n- Cuidarlos con amor\n- Aprender de su experiencia",
+                category: "derechos",
+                image: "https://iberoamericamayores.org/wp-content/uploads/2023/09/1-de-octubre-1024x726.jpg",
+                fallbackImage: "https://iberoamericamayores.org/wp-content/uploads/2023/09/1-de-octubre-1024x726.jpg",
+                categoryName: "Derechos Humanos"
+            },
+            {
+                date: "1 DE OCTUBRE",
+                title: "DÍA DEL MAR Y LA RIQUEZA PESQUERA",
+                description: "El 1 de octubre de 1937, la Liga Naval Argentina resolvió instituir el 1 de octubre Día del Mar y la Riqueza Marina. El principal objetivo fue resaltar la importancia que tiene el mar y la pesca en el comercio nacional e internacional.\n\nArgentina tiene una de las plataformas submarinas más extensas y ricas del mundo, por lo tanto, su protección y reglamentación para navíos y pesca resulta fundamental para la preservación de su ecosistema y su debida explotación.\n\nDebemos desarrollar una «Conciencia Marítima», que nos permita preservar y explotar estas riquezas, en beneficio de las generaciones presentes y futuras.",
+                category: "medio-ambiente",
+                image: "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2013/07/18/20/26/sea-164989_640.jpg",
+                categoryName: "Medio Ambiente"
+            },
+            {
+                date: "2 DE OCTUBRE",
+                title: "DÍA INTERNACIONAL DE LA NO VIOLENCIA",
+                description: "Esta fecha, instaurada por Naciones Unidas, recuerda a Mahatma Gandhi por su vehemente adhesión a la no violencia y el humanismo como ideal supremo.\n\nLa violencia se ha expresado siempre de distintas maneras, pero actualmente, se distinguen ya no sólo la física, sino también la simbólica, la verbal, la institucional, la intrafamiliar, por lo que resulta fundamental propagar mensajes de paz, tolerancia y respeto por los demás. Las sociedades violentas son hoy un común denominador en el mundo, de todos depende la transformación hacia un mundo que erradique cualquier expresión de violencia, ya sea desatada por ideologías, religiones, género, dominación económica, o cualquier otro tipo de diferencias que puedan suscitarse entre quienes vivimos, y tratamos de convivir, en este planeta.",
+                category: "derechos",
+                image: "https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Derechos Humanos"
+            },
+            {
+                date: "3 DE OCTUBRE",
+                title: "DÍA DE LA ODONTOLOGÍA LATINOAMERICANA: SALUD BUCAL",
+                description: "La fecha se caracteriza, principalmente, por la realización de congresos, coloquios y exposiciones que, además de rendir homenaje a los profesionales de este campo, buscan actualizarse y ofrecer canales de comunicación que alcancen a mejorar la salud bucal de las poblaciones del mundo. Además, se aprovecha para fomentar hábitos adecuados de higiene bucal, incentivar la reducción de la ingesta de azúcares y una alimentación bien equilibrada, para prevenir la caries dental y la pérdida prematura de dientes, estimular el consumo de frutas y verduras que protege contra el cáncer de la cavidad bucal.\n\nEl aparato bucal forma parte de la salud integral de las personas, por lo tanto, los gobiernos y entidades de la salud deben ofrecer los medios, presupuestos para investigación y la infraestructura necesaria para que las comunidades gocen de una salud bucal adecuada.",
+                category: "salud",
+                image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2017/01/10/03/06/dentist-1968580_640.jpg",
+                categoryName: "Salud"
+            },
+            {
+                date: "4 DE OCTUBRE",
+                title: "DÍA MUNDIAL DE LOS ANIMALES",
+                description: "El Día Mundial de los Animales es una iniciativa de la Organización Mundial de Protección Animal y nos propone concientizar sobre las especies en peligro de extinción.",
+                category: "medio-ambiente",
+                image: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2017/02/07/16/47/kingfisher-2046453_640.jpg",
+                categoryName: "Medio Ambiente"
+            },
+            {
+                date: "5 DE OCTUBRE",
+                title: "DÍA DEL CAMINO Y DE LA EDUCACIÓN VIAL",
+                description: "Este día, de alcance nacional, tiene como objetivo promover la educación vial y el respeto de las normas de tránsito y el cuidado de la vida.",
+                category: "educacion",
+                image: "https://www.latrochadigital.com.ar/wp-content/uploads/2022/10/IMG-20201005-WA0012.jpg",
+                fallbackImage: "https://www.latrochadigital.com.ar/wp-content/uploads/2022/10/IMG-20201005-WA0012.jpg",
+                categoryName: "Educación"
+            },
+            {
+                date: "5 DE OCTUBRE",
+                title: "DÍA NACIONAL DE LAS AVES",
+                description: "Desde 1982, se estableció el 5 de octubre como Día Nacional de las Aves a los efectos de promover la reflexión respecto del conocimiento de las especies de aves que habitan el suelo argentino y del desarrollo de acciones relacionadas con su protección.\n\nLa elección de la fecha está destinada a conmemorar a San Francisco de Asís, Santo enamorado de la naturaleza y que, según cuenta la tradición, hablaba con los pájaros.\n\nEn la actualidad, Argentina cuenta con 120 especies de aves silvestres en serio riesgo de extinción sobre un total de 1.000.",
+                category: "medio-ambiente",
+                image: "https://images.unsplash.com/photo-1444464666168-49d633062867?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2017/02/07/16/47/kingfisher-2046453_640.jpg",
+                categoryName: "Medio Ambiente"
+            },
+            {
+                date: "Primer lunes de OCTUBRE",
+                title: "DÍA MUNDIAL DEL HÁBITAT",
+                description: "Las Naciones Unidas designaron el primer lunes de octubre de cada año como Día Mundial del Hábitat para reflexionar sobre el estado de nuestros pueblos y ciudades y sobre el derecho básico de todos a una vivienda adecuada. También tiene la intención de recordar al mundo que todos tenemos el poder y la responsabilidad de moldear el futuro de nuestras ciudades y nuestros pueblos. Se celebra desde 1986.\n\nEl hábitat es el lugar donde un organismo halla lo que necesita para sobrevivir: alimento, protección, medios.\n\nEl Día Mundial del Hábitat representa el derecho a una vivienda digna, al acceso a los servicios básicos, a la educación, a la justicia, a la seguridad y sobre todo, a la posibilidad de vivir en armonía con el entorno. La mitad de la población del mundo vive en ciudades por lo que se han convertido en el hábitat más importante para los seres humanos. El Día Mundial del Hábitat permite reflexionar sobre el estado de cada ciudad y tomar acciones para ofrecer a sus habitantes una vida mejor.",
+                category: "derechos",
+                image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Derechos Humanos"
+            },
+            {
+                date: "8 DE OCTUBRE",
+                title: "DÍA NACIONAL DEL ESTUDIANTE SOLIDARIO",
+                description: "El 8 de octubre de 2006, un grupo de estudiantes de la Ciudad de Buenos Aires que volvían de realizar una actividad solidaria en Chaco sufrieron un trágico accidente vial. A partir de 2007 el Ministerio de Educación y Deportes de la Nación decidió incorporar al calendario el Día del Estudiante Solidario en conmemoración a esos jóvenes y para reivindicar el compromiso social de los estudiantes.",
+                category: "educacion",
+                image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2015/07/31/11/45/library-869061_640.jpg",
+                categoryName: "Educación"
+            },
+            {
+                date: "9 DE OCTUBRE",
+                title: "DÍA DEL GUARDAPARQUE NACIONAL",
+                description: "El día 9 de Octubre de 1934, se sancionó la Ley 12.103, creando la actual Administración de Parques Nacionales (ex Dirección de Parques Nacionales) y los Parques Nacionales Nahuel Huapí e Iguazú. Esta ley impulsa a los miembros de su primer Directorio a la formación de un Cuerpo de Guardaparques. Se conmemora el 9 de octubre de cada año, el Día del Guardaparque Nacional.",
+                category: "medio-ambiente",
+                image: "https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Medio Ambiente"
+            },
+            {
+                date: "10 DE OCTUBRE",
+                title: "DÍA DE LA SALUD MENTAL",
+                description: "El 10 de octubre es el «Día de la Salud Mental», por iniciativa de la Federación Mundial de Salud Mental y con el apoyo de la Organización Mundial de la Salud, con la finalidad de ejecutar programas apuntados a modificar la concepción que las sociedades tienen respecto de los trastornos mentales y de aquellas personas que los padecen.\n\nActualmente, millones de personas sufren de algún trastorno mental, los cuales pueden ser el abuso de alcohol y drogas, además de otras más comunes como la esquizofrenia, epilepsia, el alzhéimer, depresión, bipolaridad, entre otros. Es por esto que resulta imprescindible desarrollar programas que, además de atender a las personas que padecen cualquiera de estos trastornos, las sociedades tomen la debida conciencia de que nadie está inmune a sufrir algún trastorno mental.\n\nEl Estado argentino reafirmó la decisión de proteger la salud mental de la población y promover los derechos humanos y la inclusión social de quienes sufren padecimientos mentales.",
+                category: "salud",
+                image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2017/01/10/03/06/dentist-1968580_640.jpg",
+                categoryName: "Salud"
+            },
+            {
+                date: "12 DE OCTUBRE",
+                title: "DÍA DEL RESPETO A LA DIVERSIDAD CULTURAL",
+                description: "Fecha instituida para promover la reflexión respecto de la interculturalidad en Latinoamérica y el reconocimiento y respeto por los derechos humanos de los pueblos originarios.\n\nEsta fecha invita a todos los organismos, instituciones y la población entera a realizar una reflexión permanente sobre la historia de nuestros países y mantener un diálogo abierto entre las distintas culturas, todo con el objetivo de generar Estados donde predominen las vías democráticas para la solución de conflictos que puedan suscitarse entre las distintas culturas que habitan sobre un mismo territorio, con costumbres e instituciones diferentes.",
+                category: "derechos",
+                image: "https://www.argentina.gob.ar/sites/default/files/2023/10/12-10_diversidad_cultural_web.jpg",
+                categoryName: "Derechos Humanos"
+            },
+            {
+                date: "15 DE OCTUBRE",
+                title: "DÍA MUNDIAL DEL LAVADO DE MANOS",
+                description: "El objetivo es promover el hábito del lavado de mano bajo el fundamento de que este acto es una de las formas más efectivas y económicas para prevenir enfermedades diarreicas y respiratorias.\n\nEl Ministerio de Salud de la Nación adhiere al Día Mundial del Lavado de Manos promoviendo campañas de concientización e informando acerca de la importancia que tiene el lavado de manos para prevenir enfermedades.",
+                category: "salud",
+                image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh450x6HnnkKC2KcuH0Zds37m8ObdHxaFPpFt1xJ7LBxvs5uVOoYuGxD8fMgRpFoPME0xwnbyLKpMV5w2KZ1Z7R2cbwSdo-FqPp0LGg5NGov5JmkTcODhHiGzkjuXdaQMvjYjOa2rb_FwU/s1600/2016-10-11-lavarse-las-manos.jpg",
+                fallbackImage: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh450x6HnnkKC2KcuH0Zds37m8ObdHxaFPpFt1xJ7LBxvs5uVOoYuGxD8fMgRpFoPME0xwnbyLKpMV5w2KZ1Z7R2cbwSdo-FqPp0LGg5NGov5JmkTcODhHiGzkjuXdaQMvjYjOa2rb_FwU/s1600/2016-10-11-lavarse-las-manos.jpg",
+                categoryName: "Salud"
+            },
+            {
+                date: "16 DE OCTUBRE",
+                title: "DÍA MUNDIAL DE LA ALIMENTACIÓN",
+                description: "Para esta jornada, más de 150 países de todo el mundo organizan eventos destinados a informar sobre la importancia y urgencia que implica la lucha contra el hambre, como también sobre la necesidad de garantizar producciones sanas de alimentos, es decir, producciones que en sus afanes por obtener mayores cantidades no descuiden la conservación de nutrientes ni la aplicación de fertilizantes o pesticidas que puedan atentar contra la salud humana, ya sea a inmediato, mediano o largo plazo.",
+                category: "salud",
+                image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2017/01/10/03/06/dentist-1968580_640.jpg",
+                categoryName: "Salud"
+            },
+            {
+                date: "18 DE OCTUBRE",
+                title: "DÍA DE LA PROTECCIÓN A LA NATURALEZA",
+                description: "El 18 de octubre se celebra en varios países el Día de la Protección a la Naturaleza con el objetivo de motivar la responsabilidad ambiental y proteger los espacios naturales, ya sea porque son ricos en biodiversidad de flora y fauna, porque tienen valor de paisaje o por el simple hecho de estar amenazados.",
+                category: "medio-ambiente",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Medio Ambiente"
+            },
+            {
+                date: "19 DE OCTUBRE",
+                title: "DÍA INTERNACIONAL DE LUCHA CONTRA EL CÁNCER DE MAMA",
+                description: "Por iniciativa de la Organización Mundial de la Salud el 19 de octubre se celebra mundialmente el día internacional de la lucha contra el cáncer de mama con el objetivo de crear conciencia y promover que cada vez más mujeres accedan a controles, diagnósticos y tratamientos oportunos y efectivos.",
+                category: "salud",
+                image: "https://images.unsplash.com/photo-1530026186672-2cd00ffc50fe?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2017/01/10/03/06/dentist-1968580_640.jpg",
+                categoryName: "Salud"
+            },
+            {
+                date: "21 DE OCTUBRE",
+                title: "DÍA MUNDIAL DEL AHORRO DE ENERGÍA",
+                description: "El Día Mundial del Ahorro de la Energía promueve una jornada de reflexión y concientización sobre el tema de la energía y el uso eficiente de la misma.\n\nActualmente, el consumo eficiente de energía es un hábito que intenta generalizarse en todos los países, gobiernos y habitantes del mundo. La realización, difusión de actividades y programas ambientales que aborden el tema del uso eficiente de la energía resultan hoy fundamentales para mitigar una problemática mundial que tiene su origen en el uso desproporcionado de la energía.\n\nLa inversión y producción de energías alternativas, como la eólica, hidroeléctrica, mareomotriz, solar y biomasa, son algunas de las respuestas para disminuir el impacto ambiental y reducir el uso de energías derivadas de combustibles fósiles.",
+                category: "medio-ambiente",
+                image: "https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Medio Ambiente"
+            },
+            {
+                date: "22 DE OCTUBRE",
+                title: "DÍA NACIONAL POR EL DERECHO A LA IDENTIDAD",
+                description: "A partir del año 2004, el Congreso de la Nación instituyó el 22 de octubre como el «Día Nacional del Derecho a la Identidad». Ese día se recuerda la labor realizada por las Abuelas de Plaza de Mayo, quienes impulsaron el reconocimiento de este derecho a partir de su lucha para recuperar a los nietos y las nietas apropiados/as de forma ilegal por las fuerzas represivas durante la última dictadura cívico-militar en nuestro país.",
+                category: "derechos",
+                image: "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Derechos Humanos"
+            },
+            {
+                date: "24 DE OCTUBRE",
+                title: "DÍA DE LAS NACIONES UNIDAS",
+                description: "Cada 24 de octubre se conmemora a nivel internacional el Día de la Naciones Unidas. En esta fecha se producen, en diferentes países, reuniones, debates y exposiciones sobre los logros y metas de la organización.",
+                category: "derechos",
+                image: "https://www.irvichz.edu.mx/wp-content/uploads/2021/10/24-octubre_2021_FOTO_NOTA.png",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Derechos Humanos"
+            },
+            {
+                date: "30 DE OCTUBRE",
+                title: "DÍA DE LA RECUPERACIÓN DE LA DEMOCRACIA",
+                description: "El 30 de octubre de 1983, Raúl Alfonsín fue elegido presidente tras siete años y meses de dictadura militar. En múltiples sentidos, aquella jornada marcó un antes y un después para la historia argentina y su sistema político.",
+                category: "derechos",
+                image: "https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
+                fallbackImage: "https://cdn.pixabay.com/photo/2016/11/29/08/41/hands-1868568_640.jpg",
+                categoryName: "Derechos Humanos"
+            }
+        ];
+
+        // DOM elements
+        const calendarContainer = document.getElementById('calendarContainer');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('eventModal');
+        const closeBtn = document.querySelector('.close');
+        const modalDate = document.getElementById('modalDate');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDescription = document.getElementById('modalDescription');
+        const modalImage = document.getElementById('modalImage');
+        const modalCategory = document.getElementById('modalCategory');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+
+        // Mostrar spinner mientras se cargan las imágenes
+        loadingSpinner.style.display = 'block';
+        
+        // Esperar a que todas las imágenes se carguen
+        Promise.all(events.map(event => {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.src = event.image;
+                img.onload = () => resolve(true);
+                img.onerror = () => {
+                    // Si falla la imagen principal, intentar con la de respaldo
+                    const fallbackImg = new Image();
+                    fallbackImg.src = event.fallbackImage;
+                    fallbackImg.onload = () => resolve(true);
+                    fallbackImg.onerror = () => resolve(true); // Continuar incluso si fallan ambas
+                };
+            });
+        })).then(() => {
+            // Ocultar spinner y mostrar contenido
+            loadingSpinner.style.display = 'none';
+            displayEvents(events);
+        });
+
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const filteredEvents = events.filter(event => 
+                event.title.toLowerCase().includes(searchTerm) || 
+                event.description.toLowerCase().includes(searchTerm) ||
+                event.date.toLowerCase().includes(searchTerm)
+            );
+            
+            displayEvents(filteredEvents);
+        });
+
+        // Filter functionality
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                let filteredEvents = events;
+                
+                if (filter !== 'all') {
+                    filteredEvents = events.filter(event => event.category === filter);
+                }
+                
+                displayEvents(filteredEvents);
+            });
+        });
+
+        // Modal functionality
+        function openModal(event) {
+            modalDate.textContent = event.date;
+            modalTitle.textContent = event.title;
+            modalDescription.textContent = event.description;
+            
+            // Cargar imagen con manejo de error
+            modalImage.src = event.image;
+            modalImage.onerror = function() {
+                this.src = event.fallbackImage;
+                this.onerror = null;
+            };
+            modalImage.alt = event.title;
+            
+            // Set category tag
+            modalCategory.textContent = event.categoryName;
+            modalCategory.className = 'category-tag';
+            modalCategory.classList.add(`category-${event.category}`);
+            
+            modal.style.display = 'block';
+        }
+
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Display events function
+        function displayEvents(eventsToDisplay) {
+            calendarContainer.innerHTML = '';
+            
+            if (eventsToDisplay.length === 0) {
+                calendarContainer.innerHTML = '<div class="no-results">No se encontraron efemérides que coincidan con la búsqueda.</div>';
+                return;
+            }
+            
+            eventsToDisplay.forEach(event => {
+                const eventCard = document.createElement('div');
+                eventCard.className = 'event-card';
+                eventCard.innerHTML = `
+                    <img class="event-image" src="${event.image}" alt="${event.title}" 
+                         onerror="this.src='${event.fallbackImage}'">
+                    <div class="event-date">${event.date}</div>
+                    <div class="event-content">
+                        <h3 class="event-title">${event.title}</h3>
+                        <p class="event-description">${event.description.substring(0, 150)}...</p>
+                        <span class="category-tag category-${event.category}">${event.categoryName}</span>
+                    </div>
+                `;
+                
+                eventCard.addEventListener('click', () => openModal(event));
+                calendarContainer.appendChild(eventCard);
+            });
+        }
+    </script>
+</body>
+</html>
